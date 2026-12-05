@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bonus: Standalone Ray Tracer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<div id="panel">
+    <h1>Ray Tracer</h1>
+    <div>Sophia Munoz · CS5160 Bonus Activity</div>
+    <label><input type="checkbox" id="shadows" checked> shadows</label>
+    <label><input type="checkbox" id="reflections" checked> reflections</label>
+    <label><input type="checkbox" id="animate" checked> move light + spheres</label>
+    <label>max bounces <input type="range" id="bounces" min="0" max="5" step="1" value="3"></label>
+    <label>shininess <input type="range" id="shininess" min="2" max="200" value="64"></label>
+    <label>light height <input type="range" id="lightHeight" min="1" max="8" step="0.1" value="4"></label>
+    <div class="hint">drag: orbit camera · wheel: zoom · fragment shader runs one ray per pixel</div>
+</div>
+<div id="error" hidden></div>
+
+<script src="main.js"></script>
+</body>
+</html>
