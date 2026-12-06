@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Project 3: Blink City</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <canvas id="canvas"></canvas>
+
+        <header id="header">
+            <h1>BLINK CITY</h1>
+            <div class="byline">Project 3: Graphics-Blink · Sophia Munoz · CS5160 Computer Graphics I</div>
+            <div class="how">
+                <b>How to Use:</b> drag = orbit · shift/right-drag = pan · wheel = zoom · R = reset view.<br>
+                Pick a level tab. <b>L1</b> basic lights, <b>L2</b> change lights, material and texture,
+                <b>L3</b> unusual shaders, <b>L4</b> the light show (press <b>Play Show</b>, or play with the mouse and keys).
+            </div>
+        </header>
+
+        <div id="panel">
+            <label class="row">Model
+                <select id="model-select">
+                    <option value="city" selected>City Blues</option>
+                    <option value="ogre">Jerry the Ogre</option>
+                    <option value="crumpled">Crumpled Developable</option>
+                </select>
+            </label>
+
+            <div id="tabs">
+                <button class="tab active" data-level="1">L1 Lights</button>
+                <button class="tab" data-level="2">L2 Controls</button>
+                <button class="tab" data-level="3">L3 Weird</button>
+                <button class="tab" data-level="4">L4 Party</button>
+            </div>
+
+            <section class="level" data-level="1">
+                <p class="note">One directional light (moonlight), an orbiting point light and an ambient term,
+                    lit per pixel with Blinn-Phong diffuse and specular.</p>
+                <div id="controls-1"></div>
+            </section>
+
+            <section class="level" data-level="2" hidden>
+                <div id="controls-2"></div>
+            </section>
+
+            <section class="level" data-level="3" hidden>
+                <p class="note">Each effect is its own fragment shader, swapped in with <code>useProgram</code>.</p>
+                <label class="row">Effect <select id="effect-select"></select></label>
+                <div id="effect-params"></div>
+            </section>
+
+            <section class="level" data-level="4" hidden>
+                <button id="play-show" type="button">Play Show</button>
+
+                <div id="show-status" class="status"></div>
+                <div id="show-bar"><div id="show-bar-fill"></div></div>
+
+                <label class="row">volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.6"></label>
+                <label class="row">light jump on the beat <input id="pulse" type="range" min="0" max="3" step="0.05" value="0.8"></label>
+
+                <h4>Interactive Mode (when show isn't playing)</h4>
+
+                <ul class="keys">
+                    <li><b>mouse</b>: move the magenta light over the city</li>
+                    <li><b>1 - 7</b>: switch effect (and play a note)</li>
+                    <li><b>space</b>: flash &nbsp; <b>C</b>: next color palette &nbsp; <b>M</b>: music on/off</li>
+                </ul>
+            </section>
+
+            <div id="status" class="status"></div>
+        </div>
+
+        <div id="credits">
+            Chiba City Blues, Jerry the Orgre and the Crumpled Developable: Keenan Crane, public domain
+            (<a href="https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/" target="_blank" rel="noopener">model repository</a>).
+            Starter code: Dr. Jillian Aurisano. gl-matrix: MIT license.
+        </div>
+
+        <div id="error" hidden></div>
+
+        <script src="lib/gl-matrix-min.js"></script>
+        <script type="module" src="main.js"></script>
+    </body>
+</html>
