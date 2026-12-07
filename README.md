@@ -14,7 +14,28 @@ depth buffering and shading on the 2D canvas, then moving to the GPU with WebGL2
 | **Instructor** | Dr. Jillian Aurisano |
 | **Student** | Sophia Munoz · [munozsa@mail.uc.edu](mailto:munozsa@mail.uc.edu) |
 | **About me** | Interested in computer graphics and web application development |
-| **Last updated** | November 5, 2026 |
+| **Last updated** | December 6, 2026 |
+
+---
+
+## Featured: Project 3 — Graphics-BLINK: Blink City
+ 
+<img src="projects/project3/screenshots/level4-show-stained-glass.png" alt="Project 3: a neon city with a stained glass shader" width="70%">
+
+A WebGL2 festival of light, color and texture: Keenan Crane's *Chiba City Blues* re-lit as a neon city at night.
+Blinn-Phong lighting with directional and point lights, seven swappable fragment shaders (toon, wire glow, neon rim,
+split lights, glowing windows, stained glass, projection mapping), photo textures projected by world position,
+and a 72 second light show synced to a beat synthesized in the browser, plus an interactive mode.
+ 
+| Level | What it adds |
+|:-:|---|
+| 0 | Header, info and hosting |
+| 1 | Blinn-Phong lights (directional, point, ambient) and a texture swap |
+| 2 | Interface for the lights, material, textures and the ground |
+| 3 | Seven unusual shaders switched with `useProgram` |
+| 4 | Timed show and interactive party with synthesized music |
+ 
+[📖 Full Write-Up](projects/project3) · [▶️ Watch the Demo]()
 
 ---
 
@@ -63,6 +84,7 @@ The same game is rendered at three levels of fidelity, each written by hand:
 |:-:|---|---|:-:|
 | 1 | [**Pinhole Camera, Rasterized Display**](projects/project1) | Perspective projection, rasterization, z-buffer, clipping, shading, collision detection | ✅ |
 | 2 | [**Cube World: Mission Control**](projects/project2) | WebGL2, instanced rendering, matrices, procedural and image-sampled terrain, Bezier curves, Lambert and color shading, heightfield shadows, haze, skybox | ✅ |
+| 3 | [**Graphics-BLINK: Blink City**](projects/project3) | Blinn-Phong lighting, directional and point lights, texturing, triplanar projection, barycentric coordinates, custom fragment shaders, Web Audio sync | ✅ |
 
 ### Homeworks
 
@@ -77,6 +99,7 @@ The same game is rendered at three levels of fidelity, each written by hand:
 | 1 | [**Practice Line Drawing**](activities/activity1) | Pixelated line rasterization, handling steep slopes and reversed endpoints |
 | 2 | [**WebGL Cubes**](activities/activity2/webgl-cubes-v3) | WebGL cubes starter activity |
 | 3 | [**Camera Move**](activities/activity3/camera-move) | Moving the camera in WebGL |
+| 4 | [**Standalone Ray Tracer (bonus)**](activities/activity4) | Ray-sphere, ray-plane and ray-triangle intersection, shadow rays, mirror reflections in a fragment shader |
 
 ---
 
@@ -96,8 +119,10 @@ python3 -m http.server 8000
 |---|---|
 | `http://localhost:8000/projects/project1/` | Project 1 Minigame |
 | `http://localhost:8000/projects/project2/` | Project 2 Cube World |
+| `http://localhost:8000/projects/project3/` | Project 3 Blink City |
 | `http://localhost:8000/homeworks/homework2/first-algo-munozsa.html` | Homework 2 Cube |
 | `http://localhost:8000/activities/activity1/psuedopixel-line-drawing-munozsa.html` | Activity 1 Lines |
+| `http://localhost:8000/activities/activity4/` | Activity 4 Ray Tracer |
 
 The WebGL activities and Project 2 load shaders and image files, so they need to be opened
 through the local server above (not by double-clicking the HTML file). Each WebGL folder may
@@ -112,13 +137,15 @@ computer-graphics-munozsa/
 ├── README.md
 ├── projects/
 │   ├── project1/      # Pinhole Camera, Rasterized Display (canvas)
-│   └── project2/      # Cube World: Mission Control (WebGL2)
+│   ├── project2/      # Cube World: Mission Control (WebGL2)
+│   └── project3/      # Graphics-BLINK: Blink City (WebGL2)
 ├── homeworks/
 │   └── homework2/     # First Rendering Algorithm
 └── activities/
     ├── activity1/     # Practice Line Drawing
     ├── activity2/     # WebGL Cubes (webgl-cubes-v3)
-    └── activity3/     # Camera Move (camera-move)
+    ├── activity3/     # Camera Move (camera-move)
+    └── activity4/     # Standalone Ray Tracer (bonus)
 ```
 
 Each folder has its own README covering goals, process, implementation and results.
