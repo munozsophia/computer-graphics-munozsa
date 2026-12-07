@@ -2,5 +2,5 @@
 void main() {
     vec3 V = normalize(uCameraPos - vWorldPosition);
     vec3 N = surfaceNormal(V);
-    fragColor = vec4(lighting(baseColor(), N, V), 1.0);
+    fragColor = vec4(finish(lighting(baseColor(), N, V)), 1.0);
 }

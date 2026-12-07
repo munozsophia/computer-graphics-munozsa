@@ -11,5 +11,5 @@ void main() {
 
     float shimmer = 0.65 + 0.35 * sin(uTime * 3.0 + vWorldPosition.y * 9.0);
     vec3 glow = uColorA * edge * uDim * shimmer * (1.0 + 2.5 * uBeat);
-    fragColor = vec4(base + glow, 1.0);
+    fragColor = vec4(finish(base + glow), 1.0);
 }

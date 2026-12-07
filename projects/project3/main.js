@@ -12,10 +12,10 @@ import {
     createProgram, createAttributeBuffer, createTexture, OrbitCamera,
 } from './helpers.js';
 import { EFFECTS, makeState } from './state.js';
-import { makeProceduralTextures } from './textures.js';
+import { PHOTO_TEXTURES, brighten } from './textures.js';
 import { setupUI } from './ui.js';
 import { Synth } from './audio.js';
-import { Show, Interactive } from './show.js';
+import { Show, Interactive, SECTION_COUNT } from './show.js';
 
 const { mat3, mat4 } = glMatrix;
 
@@ -24,21 +24,27 @@ const GROUND = mat4.create();
 mat4.translate(GROUND, GROUND, [0.031, -0.34, 0.006]);
 mat4.scale(GROUND, GROUND, [2.4165, 2.4165, 2.4165]);
 
+// the tilings are flat meshes in the xy plane, so turn them to lie on the ground (xz plane)
+const TILING_GROUND = mat4.clone(GROUND);
+mat4.rotateX(TILING_GROUND, TILING_GROUND, -Math.PI / 2);
+
+// the floor under the city: the original plane, or one of the tilings (they have no texture)
+const TILING_NAMES = ['hexagon', 'square', 'triangle', 'semi1', 'semi2', 'semi3', 'semi4', 'semi5', 'semi6', 'semi7', 'semi8'];
+function groundPart(ground) {
+    if (ground === 'original') {
+        return { obj: 'models/city/groundplane.obj', texture: 'models/city/groundplane.png', flat: true, matrix: GROUND, dim: 0.28 };
+    }
+    return { obj: `models/tilings/${ground}.obj`, texture: null, flat: true, matrix: TILING_GROUND, dim: 0.5, fallback: [0.75, 0.8, 1.0] };
+}
+
 const MODELS = {
     city: {
         distance: 3.1,
-        parts: [
-            { obj: 'models/city/city.obj', texture: 'models/city/city.png', flat: true },
-            { obj: 'models/city/groundplane.obj', texture: 'models/city/groundplane.png', flat: true, matrix: GROUND, dim: 0.28 },
-        ],
+        parts: [{ obj: 'models/city/city.obj', texture: 'models/city/city.png', flat: true }],   // the ground is added in loadModel
     },
     ogre: {
         distance: 3.4,
         parts: [{ obj: 'models/ogre/bs_rest.obj', texture: 'models/ogre/diffuse.png', flat: false }],
-    },
-    crumpled: {
-        distance: 3.4,
-        parts: [{ obj: 'models/crumpled/CrumpledDevelopable.obj', texture: 'models/crumpled/CrumpledDevelopable.jpg', flat: false }],
     },
 };
 
@@ -49,11 +55,11 @@ const BACKGROUND = [0.02, 0.025, 0.06];
 // every uniform the fragment shaders and the vertex shader use
 const UNIFORM_NAMES = [
     'uModel', 'uView', 'uProjection', 'uNormalMatrix',
-    'uTexture', 'uTexture2', 'uHasTexture', 'uFallbackColor', 'uBlend', 'uTexScale', 'uNight', 'uDim',
+    'uTexture', 'uTexture2', 'uHasTexture', 'uFallbackColor', 'uBlend', 'uTexScale', 'uTexScroll', 'uTexGlow', 'uNight', 'uDim',
     'uDirDir', 'uDirColor', 'uDirIntensity',
     'uPointPos', 'uPointColor', 'uPointIntensity',
     'uAmbient', 'uAmbientColor', 'uShininess', 'uSpecular',
-    'uCameraPos', 'uTime', 'uBeat', 'uColorA', 'uColorB', 'uParamA', 'uParamB',
+    'uCameraPos', 'uTime', 'uBeat', 'uWaveAge', 'uWave', 'uFog', 'uFogColor', 'uColorA', 'uColorB', 'uParamA', 'uParamB',
 ];
 
 let gl;
@@ -61,13 +67,17 @@ let programs = {}; // effect id -> { program, uniforms }
 let camera;
 let currentModel = null; // { parts: [...] }
 let latestLoadId = 0;
-let proceduralTextures = {};
+let photoTextures = {};
 let state;
 let synth;
 let show;
 let interactive;
 let ui;
 let lastTimeMs = 0;
+let waveStart = -100;      // time of the last kick (or space bar)
+let previousBeat = 0;
+let captionTimer = null;
+let lastCaption = '';
 
 main().catch(showError);
 
@@ -81,7 +91,11 @@ async function main() {
     camera = new OrbitCamera(canvas);
     show = new Show(state, synth, camera);
     interactive = new Interactive(state, synth, camera, canvas);
-    interactive.onEffectChanged = () => ui.rebuildEffectParams();
+    interactive.onEffectChanged = () => {
+        ui.rebuildEffectParams();
+        showCaption(EFFECTS[state.effect].name, 2200);
+    };
+    setupPresentationKeys();
 
     // load the shared pieces and every fragment shader at the same time, then build the programs
     const effectIds = Object.keys(EFFECTS);
@@ -97,12 +111,16 @@ async function main() {
         programs[id] = { program, uniforms };
     });
 
-    // the procedural textures for blending
-    const canvases = makeProceduralTextures();
-    for (const [name, c] of Object.entries(canvases)) proceduralTextures[name] = createTexture(gl, c);
+    // the photo textures for blending: until an image has loaded, its slot holds a dark gray pixel
+    const placeholder = createTexture(gl, blankImage());
+    for (const [name, , file, boost] of PHOTO_TEXTURES) {
+        photoTextures[name] = placeholder;
+        loadImage(file).then((img) => { photoTextures[name] = createTexture(gl, brighten(img, boost)); }).catch(showError);
+    }
 
     ui = setupUI(state, {
         loadModel: (name) => loadModel(name).catch(showError),
+        setGround: () => loadModel(state.model).catch(showError),
         setLevel,
         toggleShow,
         setVolume: (v) => { state.volume = v; synth.setVolume(v); },
@@ -154,8 +172,10 @@ function toggleShow() {
 
 function stopShow() {
     show.stop();
+    lastCaption = '';
     const button = document.getElementById('play-show');
     button.textContent = 'Play Show';
+    showCaption('', 0);
     button.classList.remove('playing');
     document.getElementById('show-status').textContent = '';
     document.getElementById('show-bar-fill').style.width = '0';
@@ -164,18 +184,20 @@ function stopShow() {
 
 // loading a model
 async function loadModel(name) {
-    const config = MODELS[name];
+    const config = { ...MODELS[name] };
+    if (name === 'city') config.parts = [...config.parts, groundPart(state.ground)];
     const loadId = ++latestLoadId;
     setStatus(`Loading ${name}...`);
 
     const loaded = await Promise.all(config.parts.map(async (part) => {
-        const [text, image] = await Promise.all([loadText(part.obj), loadImage(part.texture)]);
+        const [text, image] = await Promise.all([loadText(part.obj), part.texture ? loadImage(part.texture) : blankImage()]);
         return { part, mesh: parseOBJ(text), image };
     }));
     if (loadId !== latestLoadId) return;
 
-    const parts = loaded.map(({ part, mesh, image }) => uploadPart(expandMesh(mesh, part.flat), image, part.matrix, part.dim));
+    const parts = loaded.map(({ part, mesh, image }) => uploadPart(expandMesh(mesh, part.flat), image, part.matrix, part.dim, part.fallback));
     if (currentModel) currentModel.parts.forEach(deletePart);
+    if (name === 'city') parts[parts.length - 1].isGround = true;   // the last part is the floor
     currentModel = { parts };
     camera.reset();
     camera.distance = config.distance;
@@ -240,7 +262,16 @@ function expandMesh(mesh, flat) {
     return { positions, normals, uvs, bary, flags, hashes, hasUVs: mesh.hasUVs, vertexCount: count };
 }
 
-function uploadPart(data, image, matrix, dim) {
+// a 1x1 white image for parts that have no texture
+function blankImage() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    c.getContext('2d').fillStyle = '#fff';
+    c.getContext('2d').fillRect(0, 0, 1, 1);
+    return c;
+}
+
+function uploadPart(data, image, matrix, dim, fallback) {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     const buffers = [
@@ -254,7 +285,7 @@ function uploadPart(data, image, matrix, dim) {
     gl.bindVertexArray(null);
     return {
         vao, buffers, vertexCount: data.vertexCount, hasUVs: data.hasUVs,
-        texture: createTexture(gl, image), matrix: matrix || mat4.create(), dim: dim || 1,
+        texture: createTexture(gl, image), matrix: matrix || mat4.create(), dim: dim || 1, fallback: fallback || [1, 0, 1],
     };
 }
 
@@ -290,12 +321,17 @@ function render(timeMs) {
 
     state.flash = Math.max(0, state.flash - dt * 3);
     const beat = Math.min(1, Math.max(synth.getBeat(), state.flash));
+    if (beat > 0.6 && previousBeat <= 0.6) waveStart = seconds;   // a new kick: start a new ring
+    previousBeat = beat;
+    let waveAge = seconds - waveStart;
+    if (waveAge < 0 || waveAge > 99) waveAge = 99;
 
     resizeCanvasToDisplaySize(gl.canvas);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     // the background flashes a little on the beat
     const flashAmount = beat * 0.12;
-    gl.clearColor(BACKGROUND[0] + flashAmount * 0.9, BACKGROUND[1], BACKGROUND[2] + flashAmount, 1);
+    const clear = [BACKGROUND[0] + flashAmount * 0.9, BACKGROUND[1], BACKGROUND[2] + flashAmount];
+    gl.clearColor(clear[0], clear[1], clear[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     const { program, uniforms } = programs[state.effect];
@@ -310,6 +346,10 @@ function render(timeMs) {
     gl.uniform3fv(uniforms.uCameraPos, camera.getPosition());
     gl.uniform1f(uniforms.uTime, seconds);
     gl.uniform1f(uniforms.uBeat, beat);
+    gl.uniform1f(uniforms.uWaveAge, waveAge);
+    gl.uniform1f(uniforms.uWave, state.wave ? 1 : 0);
+    gl.uniform1f(uniforms.uFog, state.fog);
+    gl.uniform3fv(uniforms.uFogColor, clear);
 
     setLightUniforms(uniforms, seconds, beat);
 
@@ -318,6 +358,8 @@ function render(timeMs) {
     gl.uniform1f(uniforms.uSpecular, state.material.specular);
     gl.uniform1f(uniforms.uBlend, state.blend);
     gl.uniform1f(uniforms.uTexScale, state.texScale);
+    gl.uniform1f(uniforms.uTexScroll, state.texScroll);
+    gl.uniform1i(uniforms.uTexGlow, state.texGlow ? 1 : 0);
     gl.uniform1f(uniforms.uNight, state.night);
 
     // level 3 effect settings
@@ -329,10 +371,9 @@ function render(timeMs) {
 
     // texture unit 1 holds the second texture, unit 0 the part's own texture
     gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, proceduralTextures[state.texture2]);
+    gl.bindTexture(gl.TEXTURE_2D, photoTextures[state.texture2]);
     gl.uniform1i(uniforms.uTexture2, 1);
     gl.uniform1i(uniforms.uTexture, 0);
-    gl.uniform3fv(uniforms.uFallbackColor, [1, 0, 1]);
 
     for (const part of currentModel.parts) {
         const normalMatrix = mat3.normalFromMat4(mat3.create(), part.matrix);
@@ -340,6 +381,12 @@ function render(timeMs) {
         gl.uniformMatrix3fv(uniforms.uNormalMatrix, false, normalMatrix);
         gl.uniform1i(uniforms.uHasTexture, part.hasUVs ? 1 : 0);
         gl.uniform1f(uniforms.uDim, part.dim);
+        // the floor can have its own texture, different from the city's
+        const ownGround = part.isGround && state.groundTexture !== 'same';
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, photoTextures[ownGround ? state.groundTexture : state.texture2]);
+        gl.uniform1f(uniforms.uBlend, ownGround ? (state.groundTexture === 'plain' ? 0 : 1) : state.blend);
+        gl.uniform3fv(uniforms.uFallbackColor, part.fallback);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, part.texture);
         gl.bindVertexArray(part.vao);
@@ -391,6 +438,37 @@ function setLightUniforms(uniforms, seconds, beat) {
 }
 
 function updateShowStatus() {
-    document.getElementById('show-status').textContent = `${show.sectionName}  ·  ${show.sectionIndex + 1}/8`;
+    document.getElementById('show-status').textContent = `${show.sectionName}  ·  ${show.sectionIndex + 1}/${SECTION_COUNT}`;
+    if (show.sectionName !== lastCaption) {          // a new section starts: show its name big
+        lastCaption = show.sectionName;
+        showCaption(show.sectionName, 3500);
+    }
     document.getElementById('show-bar-fill').style.width = `${show.progress * 100}%`;
+}
+// captions
+function showCaption(text, milliseconds) {
+    const caption = document.getElementById('caption');
+    clearTimeout(captionTimer);
+    if (!text) { caption.classList.remove('visible'); return; }
+    caption.textContent = text;
+    caption.classList.add('visible');
+    captionTimer = setTimeout(() => caption.classList.remove('visible'), milliseconds);
+}
+
+// presentation keys: H hides the panels, F goes fullscreen, P plays or stops the show
+function setupPresentationKeys() {
+    window.addEventListener('keydown', (e) => {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+        if (e.repeat || e.metaKey || e.ctrlKey) return;
+        const key = e.key.toLowerCase();
+        if (key === 'h') {
+            document.body.classList.toggle('clean');
+        } else if (key === 'f') {
+            if (document.fullscreenElement) document.exitFullscreen();
+            else document.documentElement.requestFullscreen();
+        } else if (key === 'p') {
+            if (!show.running && state.level !== 4) setLevel(4);
+            toggleShow();
+        }
+    });
 }

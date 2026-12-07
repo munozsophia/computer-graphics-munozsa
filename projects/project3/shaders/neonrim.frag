@@ -11,5 +11,5 @@ void main() {
     float bands = 0.5 + 0.5 * sin(vWorldPosition.y * uParamB - uTime * 3.0);
 
     vec3 glow = rainbow(hue) * (rim * 2.2 + 0.25 * bands) * (1.0 + uBeat) * uDim;
-    fragColor = vec4(lit + glow, 1.0);
+    fragColor = vec4(finish(lit + glow), 1.0);
 }

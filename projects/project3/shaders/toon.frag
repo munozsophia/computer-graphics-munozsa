@@ -12,5 +12,5 @@ void main() {
 
     float rim = 1.0 - max(dot(N, V), 0.0);
     if (rim > 1.0 - uParamB && uDim >= 1.0) color = uColorA * (1.0 + uBeat); // outline, flashes on the kick
-    fragColor = vec4(color, 1.0);
+    fragColor = vec4(finish(color), 1.0);
 }

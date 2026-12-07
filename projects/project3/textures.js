@@ -1,92 +1,49 @@
-// textures.js: small procedural textures drawn on a canvas.
-// level 2 can blend one of these with the model's own texture.
+// textures.js: the photo textures for the second-texture blend (Level 1 and 2).
+// they come from ambientCG (public domain): only the Color maps, in textures/.
+// the shader repeats them by world position, so they need to tile (these do).
 
-const SIZE = 512;
+// [id, label, file, brightness]: the dark ones are brightened, since the city is lit at night
+export const PHOTO_TEXTURES = [
+    ['bricks', 'Bricks', 'textures/bricks.jpg', 1.6],
+    ['road', 'Road', 'textures/road.jpg', 2.8],
+    ['metalplates', 'Metal plates', 'textures/metalplates.jpg', 1.9],
+    ['walkway', 'Metal walkway', 'textures/walkway.jpg', 2.6],
+    ['tiles081', 'Tiles A', 'textures/tiles081.jpg', 1.2],
+    ['tiles059', 'Tiles B', 'textures/tiles059.jpg', 3.2],
+];
 
-function makeCanvas() {
+// id and label for the dropdowns
+export const TEXTURES = PHOTO_TEXTURES.map(([id, label]) => [id, label]);
+
+// draw a loaded image on a canvas, brighter. some of the maps (bricks, metal plates) are almost one flat
+// gray, so first stretch the contrast around the average until the pattern has a clear spread.
+export function brighten(image, amount) {
     const canvas = document.createElement('canvas');
-    canvas.width = SIZE;
-    canvas.height = SIZE;
-    return canvas;
-}
-
-function neonGrid() {
-    const canvas = makeCanvas();
+    canvas.width = image.width;
+    canvas.height = image.height;
     const g = canvas.getContext('2d');
-    g.fillStyle = '#0a0620';
-    g.fillRect(0, 0, SIZE, SIZE);
-    g.strokeStyle = '#ff2bd6';
-    g.lineWidth = 6;
-    g.shadowColor = '#ff2bd6';
-    g.shadowBlur = 14;
-    for (let i = 0; i <= 8; i++) {
-        const p = (i * SIZE) / 8;
-        g.beginPath(); g.moveTo(p, 0); g.lineTo(p, SIZE); g.stroke();
-        g.beginPath(); g.moveTo(0, p); g.lineTo(SIZE, p); g.stroke();
+    g.drawImage(image, 0, 0);
+    const data = g.getImageData(0, 0, canvas.width, canvas.height);
+    const px = data.data;
+
+    // average and spread (standard deviation) of the brightness
+    let sum = 0, sumSquares = 0;
+    const count = px.length / 4;
+    for (let i = 0; i < px.length; i += 4) {
+        const v = (px[i] + px[i + 1] + px[i + 2]) / 3;
+        sum += v;
+        sumSquares += v * v;
     }
-    return canvas;
-}
+    const mean = sum / count;
+    const spread = Math.sqrt(Math.max(1, sumSquares / count - mean * mean));
 
-function stripes() {
-    const canvas = makeCanvas();
-    const g = canvas.getContext('2d');
-    const colors = ['#19e6ff', '#ff2bd6', '#ffb000', '#6a2cff'];
-    for (let i = 0; i < 16; i++) {
-        g.fillStyle = colors[i % colors.length];
-        g.fillRect(0, (i * SIZE) / 16, SIZE, SIZE / 16);
-    }
-    return canvas;
-}
-
-function checker() {
-    const canvas = makeCanvas();
-    const g = canvas.getContext('2d');
-    for (let y = 0; y < 8; y++) {
-        for (let x = 0; x < 8; x++) {
-            g.fillStyle = (x + y) % 2 === 0 ? '#f0f0ff' : '#14102e';
-            g.fillRect((x * SIZE) / 8, (y * SIZE) / 8, SIZE / 8, SIZE / 8);
+    const stretch = Math.min(8, Math.max(1, 38 / spread));    // only stretch the flat ones
+    for (let i = 0; i < px.length; i += 4) {
+        for (let c = 0; c < 3; c++) {
+            const v = mean + (px[i + c] - mean) * stretch;     // push away from the average
+            px[i + c] = Math.max(0, Math.min(255, v * amount));
         }
     }
+    g.putImageData(data, 0, 0);
     return canvas;
-}
-
-function plasma() {
-    const canvas = makeCanvas();
-    const g = canvas.getContext('2d');
-    const image = g.createImageData(SIZE, SIZE);
-    for (let y = 0; y < SIZE; y++) {
-        for (let x = 0; x < SIZE; x++) {
-            const u = (x / SIZE) * Math.PI * 4;
-            const v = (y / SIZE) * Math.PI * 4;
-            const s = Math.sin(u) + Math.sin(v) + Math.sin(u + v) + Math.sin(Math.hypot(u - 6, v - 6));
-            const i = (y * SIZE + x) * 4;
-            image.data[i] = 128 + 127 * Math.sin(s);
-            image.data[i + 1] = 128 + 127 * Math.sin(s + 2.1);
-            image.data[i + 2] = 128 + 127 * Math.sin(s + 4.2);
-            image.data[i + 3] = 255;
-        }
-    }
-    g.putImageData(image, 0, 0);
-    return canvas;
-}
-
-function stars() {
-    const canvas = makeCanvas();
-    const g = canvas.getContext('2d');
-    g.fillStyle = '#05061a';
-    g.fillRect(0, 0, SIZE, SIZE);
-    let seed = 7;
-    const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    for (let i = 0; i < 260; i++) {
-        g.fillStyle = `hsl(${Math.floor(random() * 360)}, 80%, ${60 + random() * 40}%)`;
-        const r = 1 + random() * 3;
-        g.fillRect(random() * SIZE, random() * SIZE, r, r);
-    }
-    return canvas;
-}
-
-export const TEXTURE_NAMES = ['grid', 'stripes', 'checker', 'plasma', 'stars'];
-
-export function makeProceduralTextures() {
-    return { grid: neonGrid(), stripes: stripes(), checker: checker(), plasma: plasma(), stars: stars() };
 }

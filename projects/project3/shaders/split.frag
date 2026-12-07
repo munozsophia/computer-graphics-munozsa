@@ -14,5 +14,5 @@ void main() {
     vec3 lightColor = mix(uColorA, uColorB, side) * (1.4 + 1.2 * uBeat);
 
     vec3 color = uAmbient * uAmbientColor * base + oneLight(base, N, V, L, lightColor);
-    fragColor = vec4(color, 1.0);
+    fragColor = vec4(finish(color), 1.0);
 }

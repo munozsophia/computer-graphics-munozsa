@@ -10,5 +10,5 @@ void main() {
 
     vec3 lit = lighting(baseColor(), N, V);
     vec3 glass = uDim * lighting(tint, N, V) * (1.0 + 0.8 * uBeat) + 0.12 * tint * uDim;
-    fragColor = vec4(mix(lit, glass, uParamB), 1.0);
+    fragColor = vec4(finish(mix(lit, glass, uParamB)), 1.0);
 }

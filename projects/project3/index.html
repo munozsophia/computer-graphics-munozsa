@@ -15,7 +15,8 @@
             <div class="how">
                 <b>How to Use:</b> drag = orbit · shift/right-drag = pan · wheel = zoom · R = reset view.<br>
                 Pick a level tab. <b>L1</b> basic lights, <b>L2</b> change lights, material and texture,
-                <b>L3</b> unusual shaders, <b>L4</b> the light show (press <b>Play Show</b>, or play with the mouse and keys).
+                <b>L3</b> unusual shaders, <b>L4</b> the light show (press <b>Play Show</b>, or play with the mouse and keys).<br>
+                <b>H</b> hides the panels, <b>F</b> goes fullscreen, <b>P</b> plays or stops the show.
             </div>
         </header>
 
@@ -24,7 +25,23 @@
                 <select id="model-select">
                     <option value="city" selected>City Blues</option>
                     <option value="ogre">Jerry the Ogre</option>
-                    <option value="crumpled">Crumpled Developable</option>
+                </select>
+            </label>
+
+            <label class="row" id="ground-row">Ground
+                <select id="ground-select">
+                    <option value="original" selected>Original plane</option>
+                    <option value="hexagon">Hexagons</option>
+                    <option value="square">Squares</option>
+                    <option value="triangle">Triangles</option>
+                    <option value="semi1">Semi-regular 1</option>
+                    <option value="semi2">Semi-regular 2</option>
+                    <option value="semi3">Semi-regular 3</option>
+                    <option value="semi4">Semi-regular 4</option>
+                    <option value="semi5">Semi-regular 5</option>
+                    <option value="semi6">Semi-regular 6</option>
+                    <option value="semi7">Semi-regular 7</option>
+                    <option value="semi8">Semi-regular 8</option>
                 </select>
             </label>
 
@@ -53,6 +70,7 @@
 
             <section class="level" data-level="4" hidden>
                 <button id="play-show" type="button">Play Show</button>
+                <label class="row check"><input type="checkbox" data-path="wave"> shockwave ring on every kick</label>
 
                 <div id="show-status" class="status"></div>
                 <div id="show-bar"><div id="show-bar-fill"></div></div>
@@ -64,7 +82,7 @@
 
                 <ul class="keys">
                     <li><b>mouse</b>: move the magenta light over the city</li>
-                    <li><b>1 - 7</b>: switch effect (and play a note)</li>
+                    <li><b>1 - 8</b>: switch effect (and play a note)</li>
                     <li><b>space</b>: flash &nbsp; <b>C</b>: next color palette &nbsp; <b>M</b>: music on/off</li>
                 </ul>
             </section>
@@ -73,11 +91,12 @@
         </div>
 
         <div id="credits">
-            Chiba City Blues, Jerry the Orgre and the Crumpled Developable: Keenan Crane, public domain
+            Chiba City Blues, Jerry the Ogre and the tilings: Keenan Crane, public domain
             (<a href="https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/" target="_blank" rel="noopener">model repository</a>).
             Starter code: Dr. Jillian Aurisano. gl-matrix: MIT license.
         </div>
 
+        <div id="caption"></div>
         <div id="error" hidden></div>
 
         <script src="lib/gl-matrix-min.js"></script>

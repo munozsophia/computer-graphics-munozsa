@@ -35,6 +35,13 @@ export const EFFECTS = {
         colorA: { label: 'window color 1', value: '#ffb000' },
         colorB: { label: 'window color 2', value: '#ff2bd6' },
     },
+    projection: {
+        name: 'Projection mapping (world space)', file: 'projection.frag',
+        a: { label: 'pattern scale', min: 0.5, max: 6, step: 0.1, value: 2.2 },
+        b: { label: 'scroll speed', min: 0, max: 4, step: 0.1, value: 1 },
+        colorA: { label: 'projector color 1', value: '#19e6ff' },
+        colorB: { label: 'projector color 2', value: '#ff2bd6' },
+    },
     glass: {
         name: 'Stained glass (nearest vertex)', file: 'glass.frag',
         a: { label: 'color variation', min: 0.5, max: 8, step: 0.1, value: 2.5 },
@@ -42,8 +49,8 @@ export const EFFECTS = {
     },
 };
 
-// keys 1 to 7 pick these in interactive mode
-export const EFFECT_ORDER = ['blinn', 'toon', 'wire', 'neonrim', 'split', 'windows', 'glass'];
+// keys 1 to 8 pick these in interactive mode
+export const EFFECT_ORDER = ['blinn', 'toon', 'wire', 'neonrim', 'split', 'windows', 'glass', 'projection'];
 
 function defaultEffectValues() {
     const fx = {};
@@ -63,6 +70,7 @@ export function makeState() {
         level: 1,
         mode: 'manual', // manual | interactive | show
         model: 'city',
+        ground: 'original',        // the floor under the city: original or a tiling
         effect: 'blinn',
         fx: defaultEffectValues(),
 
@@ -72,10 +80,15 @@ export function makeState() {
         ambient: { value: 0.35, color: '#6070b0' },
         material: { shininess: 40, specular: 0.8 },
 
-        texture2: 'grid',
+        texture2: 'walkway',
+        groundTexture: 'road',      // the floor's own texture: 'same' as the city, 'plain', or a texture id
         blend: 0,
-        texScale: 4,
+        texScale: 8,
+        texScroll: 0.5,
+        texGlow: false,
         night: 0.55,
+        fog: 0.8,                  // distance fog into the dark background
+        wave: true,                // a ring of light runs out from the center on every kick
 
         animate: true, // do the point lights circle the city
         pulse: 0.8, // how much the lights jump on the kick drum

@@ -39,3 +39,12 @@ button { cursor: pointer; }
 #error { position: absolute; inset: 0; margin: auto; width: min(560px, 90%); height: fit-content; padding: 16px;
          background: #5a1d1d; border: 1px solid #c44; border-radius: 6px; white-space: pre-wrap;
          font-family: ui-monospace, monospace; }
+/* captions (big text at the bottom, for the show and for presenting) */
+#caption { position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%); padding: 6px 22px;
+           font-size: 30px; letter-spacing: 5px; text-transform: uppercase; color: #fff; white-space: nowrap;
+           text-shadow: 0 0 8px #ff2bd6, 0 0 22px #ff2bd6, 0 0 40px #19e6ff;
+           opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+#caption.visible { opacity: 1; }
+
+/* presentation mode (H key): hide the panel and the instructions */
+body.clean #panel, body.clean .how, body.clean #credits { display: none; }

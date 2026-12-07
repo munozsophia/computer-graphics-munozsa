@@ -13,5 +13,5 @@ void main() {
     float on = step(0.45, fract(r * 7.0 + floor(uTime * uParamB) * 0.37)); // each cell blinks on its own
     vec3 windowColor = mix(uColorA, uColorB, r);
 
-    fragColor = vec4(lit + dark * on * windowColor * (1.0 + 1.5 * uBeat), 1.0);
+    fragColor = vec4(finish(lit + dark * on * windowColor * (1.0 + 1.5 * uBeat)), 1.0);
 }

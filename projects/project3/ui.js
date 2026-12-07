@@ -1,6 +1,6 @@
 // ui.js: builds the control panels from small config lists and keeps them in step with `state`.
 import { EFFECTS } from './state.js';
-import { TEXTURE_NAMES } from './textures.js';
+import { TEXTURES } from './textures.js';
 
 // state paths like "p1.intensity"
 const getPath = (obj, path) => path.split('.').reduce((o, k) => o[k], obj);
@@ -10,7 +10,7 @@ function setPath(obj, path, value) {
     keys.reduce((o, k) => o[k], obj)[last] = value;
 }
 
-const TEXTURE_OPTIONS = TEXTURE_NAMES.map((n) => [n, n]);
+const TEXTURE_OPTIONS = TEXTURES;      // [id, label] pairs
 
 // level 1: basics
 const LEVEL1 = [
@@ -49,9 +49,12 @@ const LEVEL2 = [
     { path: 'material.specular', label: 'specular strength', type: 'range', min: 0, max: 3, step: 0.01 },
     { title: 'Texture' },
     { path: 'texture2', label: 'second texture', type: 'select', options: TEXTURE_OPTIONS },
+    { path: 'groundTexture', label: 'ground texture', type: 'select', options: [['same', 'same as the city'], ['plain', 'ground\'s own'], ...TEXTURE_OPTIONS] },
     { path: 'blend', label: 'blend: model to second', type: 'range', min: 0, max: 1, step: 0.01 },
-    { path: 'texScale', label: 'second texture tiling', type: 'range', min: 1, max: 20, step: 0.5 },
+    { path: 'texScale', label: 'tiling (repeats per unit)', type: 'range', min: 0.5, max: 24, step: 0.1 },
+    { path: 'texScroll', label: 'scroll speed', type: 'range', min: 0, max: 4, step: 0.05 },
     { path: 'night', label: 'night tint (0 = original)', type: 'range', min: 0, max: 1, step: 0.01 },
+    { path: 'fog', label: 'fog (distance fade)', type: 'range', min: 0, max: 2, step: 0.01 },
 ];
 
 function makeRow(cfg) {
@@ -127,6 +130,7 @@ export function setupUI(state, actions) {
             else el.value = value;
         }
         document.getElementById('model-select').value = state.model;
+        document.getElementById('ground-select').value = state.ground;
         effectSelect.value = state.effect;
     }
 
@@ -149,7 +153,13 @@ export function setupUI(state, actions) {
 
     document.getElementById('model-select').addEventListener('change', (e) => {
         state.model = e.target.value;
+        document.getElementById('ground-row').hidden = state.model !== 'city';   // only the city has a floor
         actions.loadModel(state.model);
+        e.target.blur();
+    });
+    document.getElementById('ground-select').addEventListener('change', (e) => {
+        state.ground = e.target.value;
+        actions.setGround();
         e.target.blur();
     });
     effectSelect.addEventListener('change', (e) => {

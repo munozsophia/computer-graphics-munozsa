@@ -1,18 +1,19 @@
 // show.js: level 4. a timed light show (synced to the synth) and an interactive mode.
 import { EFFECTS, EFFECT_ORDER } from './state.js';
 
-const SHOW_LENGTH = 64; // seconds = 8 sections of 8 seconds
+const SHOW_LENGTH = 72; // seconds = 9 sections of 8 seconds
 
 // each section picks an effect and how busy the music is
 const SECTIONS = [
     { name: 'Intro: Blinn-Phong', effect: 'blinn', synth: 1 },
-    { name: 'Neon rim', effect: 'neonrim', synth: 1 },
+    { name: 'Neon rim', effect: 'neonrim', synth: 1, tex: 'metalplates', glow: 0.6 },
     { name: 'Drop: wire glow', effect: 'wire', synth: 2 },
-    { name: 'The city wakes up', effect: 'windows', synth: 2 },
+    { name: 'The city wakes up', effect: 'windows', synth: 2, tex: 'walkway', glow: 0.8 },
     { name: 'Toon', effect: 'toon', synth: 3 },
-    { name: 'Split lights', effect: 'split', synth: 3 },
-    { name: 'Stained glass', effect: 'glass', synth: 3 },
-    { name: 'Finale: everything', effect: 'cycle', synth: 3 },
+    { name: 'Split lights', effect: 'split', synth: 3, tex: 'tiles081', glow: 0.8 },
+    { name: 'Stained glass', effect: 'glass', synth: 3, tex: 'tiles059', glow: 0.7 },
+    { name: 'Projection mapping', effect: 'projection', synth: 3 },
+    { name: 'Finale: everything', effect: 'cycle', synth: 3, tex: 'cycle', glow: 0.7 },
 ];
 
 function hsl(h, s = 100, l = 55) {
@@ -26,6 +27,8 @@ function toHex(cssColor) {
     c.fillStyle = cssColor;
     return c.fillStyle;
 }
+
+export const SECTION_COUNT = SECTIONS.length;
 
 export class Show {
     constructor(state, synth, camera) {
@@ -95,7 +98,7 @@ export class Show {
         s.p2.radius = 0.9 + 0.35 * Math.cos(t * 0.6);
         s.p1.height = 0.45 + 0.3 * Math.sin(t * 0.9);
         s.p2.height = 0.45 + 0.3 * Math.sin(t * 0.8 + 2);
-        s.p1.speed = 0.5 + 0.5 * index / 7;
+        s.p1.speed = 0.5 + 0.5 * index / (SECTIONS.length - 1);
         s.p2.speed = s.p1.speed;
         s.night = 0.65 + 0.2 * Math.sin(t * 0.4);
 
@@ -105,7 +108,14 @@ export class Show {
         this.camera.distance = 3.1 + 0.4 * Math.sin(t * 0.25);
 
         // the finale also blends a second texture in on the beat
-        s.blend = index === 7 ? 0.55 * this.synth.getBeat() : 0;
+        // sections with a texture blend it in (it pulses a little on the beat);
+        // the finale changes texture every bar
+        const texList = ['bricks', 'road', 'metalplates', 'walkway', 'tiles081', 'tiles059'];
+        s.texGlow = false;
+        if (section.tex) {
+            s.texture2 = section.tex === 'cycle' ? texList[Math.floor(t / 2) % texList.length] : section.tex;
+            s.blend = section.glow * (0.7 + 0.5 * this.synth.getBeat());
+        } else s.blend = 0;
         return false;
     }
 
@@ -115,7 +125,7 @@ export class Show {
 }
 
 // interactive mode
-const NOTES = [220, 261.63, 293.66, 329.63, 392, 440, 523.25];
+const NOTES = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
 const PALETTES = [
     ['#ff2bd6', '#19e6ff'], ['#ffb000', '#ff2b2b'], ['#7cff4a', '#19e6ff'], ['#9a5cff', '#ff7ad9'],
 ];
