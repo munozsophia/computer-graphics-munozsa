@@ -45,6 +45,14 @@ const levels = [
         update: updateLevel4,
         leave: leaveLevel4,
         buildOptions: buildLevel4Options
+    },
+    {
+        name: "Level 5: Moon Globe",
+        info: "The whole Moon as a globe of cubes. The uncropped NASA images are wrapped around a sphere: every cube is placed by latitude and longitude, and samples its height and color from the matching spot in the images.",
+        setup: setupLevel5,
+        update: updateLevel5,
+        leave: leaveLevel5,
+        buildOptions: buildLevel5Options
     }
 ];
 
