@@ -16,6 +16,8 @@ The goal of this project was to build a festival of **light, color and texture**
 
 **Design**
 
+<img src="images/project3-design-sketch-1.jpg" alt="Project 3, the light show running" width="75%">
+
 My design is a **neon city at night**. The main model is Keenan Crane's *Chiba City Blues*, re-lit with moonlight, an orbiting point light, a magenta point light and a dark blue ambient term. Every effect is built to make the city look like it is alive. Like windows that flicker on, stained-glass buildings, a wire-frame city, a shockwave ring that expands from the center on every kick drum, and fog that hides the horizon. You can also select a second model (*Jerry the Ogre*) from a dropdown, and the floor under the city can be replaced with one of Keenan Crane's tilings (hexagons, squares, triangles, or one of eight semi-regular tilings).
 
 **Models and textures**
