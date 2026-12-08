@@ -20,7 +20,7 @@ depth buffering and shading on the 2D canvas, then moving to the GPU with WebGL2
 
 ## Featured: Project 3 — Graphics-BLINK: Blink City
  
-<img src="projects/project3/screenshots/level4-show-stained-glass.png" alt="Project 3: a neon city with a stained glass shader" width="70%">
+<img src="projects/project3/images/project3-level4.png" alt="Project 3: a neon city with a stained glass shader" width="70%">
 
 A WebGL2 festival of light, color and texture: Keenan Crane's *Chiba City Blues* re-lit as a neon city at night.
 Blinn-Phong lighting with directional and point lights, seven swappable fragment shaders (toon, wire glow, neon rim,
@@ -35,7 +35,7 @@ and a 72 second light show synced to a beat synthesized in the browser, plus an 
 | 3 | Seven unusual shaders switched with `useProgram` |
 | 4 | Timed show and interactive party with synthesized music |
  
-[📖 Full Write-Up](projects/project3) · [▶️ Watch the Demo]()
+[📖 Full Write-Up](projects/project3) · [▶️ Watch the Demo](https://youtu.be/vaZA9w5dyzQ)
 
 ---
 
